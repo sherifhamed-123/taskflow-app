@@ -1,6 +1,10 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import './App.css'
+import TaskDetail from './TaskDetail'
+import DevStateSwitcher from './DevStateSwitcher'
+import { initialTaskDetailState, sampleTask } from './taskDetailData'
+import type { TaskDetailState } from './taskDetailData'
 
 type Task = {
   id: string
@@ -15,6 +19,10 @@ function newId(): string {
 }
 
 function App() {
+  const [view, setView] = useState<'list' | 'detail'>('detail')
+  const [detailState, setDetailState] = useState<TaskDetailState>(
+    initialTaskDetailState,
+  )
   const [tasks, setTasks] = useState<Task[]>([])
   const [title, setTitle] = useState('')
 
@@ -35,8 +43,34 @@ function App() {
     )
   }
 
+  if (view === 'detail') {
+    return (
+      <>
+        <TaskDetail
+          state={detailState}
+          task={sampleTask}
+          onBack={() => setView('list')}
+          onRefresh={() => setDetailState('loading')}
+          onRetry={() => setDetailState('task')}
+          onCancelLoading={() => setDetailState('error')}
+          onAddDetails={() => setDetailState('task')}
+        />
+        {import.meta.env.DEV && (
+          <DevStateSwitcher value={detailState} onChange={setDetailState} />
+        )}
+      </>
+    )
+  }
+
   return (
     <main className="task-app">
+      <button
+        type="button"
+        className="td-text-button"
+        onClick={() => setView('detail')}
+      >
+        Open sample task ({sampleTask.key})
+      </button>
       <h1>Tasks</h1>
       <form onSubmit={addTask}>
         <input
